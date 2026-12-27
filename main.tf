@@ -105,7 +105,7 @@ resource "proxmox_virtual_environment_container" "team_g" {
   vm_id        = each.value.vmid
   description  = "team-g - ${each.value.role}"
   unprivileged = true
-  started      = false
+  started      = true
 
   cpu {
     cores = each.value.cores

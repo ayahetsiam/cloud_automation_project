@@ -30,3 +30,9 @@ variable "container_ids_to_skip" {
   type        = list(number)
   default     = []
 }
+
+variable "ssh_public_key_path" {
+  description = "Chemin vers la cle SSH publique a installer sur les nouveaux conteneurs"
+  type        = string
+  default     = "~/.ssh/id_ed25519.pub"
+}

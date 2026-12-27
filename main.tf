@@ -127,6 +127,10 @@ resource "proxmox_virtual_environment_container" "team_g" {
 
   initialization {
     hostname = each.value.hostname
+
+    user_account {
+      password = "teamg"
+    }
   }
 
   dynamic "network_interface" {

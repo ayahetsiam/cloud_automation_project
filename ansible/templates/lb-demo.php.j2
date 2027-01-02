@@ -1,0 +1,13 @@
+<?php
+/*
+ * Plugin Name: Demo load balancer (Task 6)
+ * Description: Shows which web server answered. Installed and removed by 06-demo-lb.yml.
+ */
+add_action('wp_head', function () {
+    echo '<style>body{background-color:{{ demo_colors[inventory_hostname] }} !important}</style>';
+});
+add_action('wp_footer', function () {
+    echo '<div style="position:fixed;left:0;right:0;bottom:0;z-index:99999;padding:8px;'
+       . 'text-align:center;font:bold 16px sans-serif;color:#fff;background:#000">'
+       . 'Servi par {{ inventory_hostname }}</div>';
+});

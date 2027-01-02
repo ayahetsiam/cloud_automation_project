@@ -1,0 +1,28 @@
+- name: HAProxy with HTTPS
+  hosts: lb
+  tasks:
+    - name: Install HAProxy
+      ansible.builtin.apt:
+        name: haproxy
+        update_cache: true
+    - name: Self-signed certificate
+      ansible.builtin.shell: >
+        openssl req -x509 -newkey rsa:2048 -nodes -days 365
+        -subj "/CN={{ lb_public_ip }}"
+        -keyout /etc/haproxy/site.key -out /etc/haproxy/site.crt &&
+        cat /etc/haproxy/site.key /etc/haproxy/site.crt > /etc/haproxy/site.pem &&
+        chmod 600 /etc/haproxy/site.pem /etc/haproxy/site.key
+      args:
+        creates: /etc/haproxy/site.pem
+    - name: Configuration
+      ansible.builtin.template:
+        src: templates/haproxy.cfg.j2
+        dest: /etc/haproxy/haproxy.cfg
+        mode: "0644"
+        validate: haproxy -c -f %s
+      notify: Restart haproxy
+  handlers:
+    - name: Restart haproxy
+      ansible.builtin.systemd:
+        name: haproxy
+        state: restarted

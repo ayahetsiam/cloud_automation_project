@@ -1,0 +1,14 @@
+- name: WordPress database and user (replicated by Galera)
+  hosts: team-g-lxc-85
+  tasks:
+    - name: Database
+      community.mysql.mysql_db:
+        name: wordpress
+        login_unix_socket: /run/mysqld/mysqld.sock
+    - name: User allowed only from VLAN36
+      community.mysql.mysql_user:
+        name: wordpress
+        host: "10.36.0.%"
+        password: "{{ vault_db_password }}"
+        priv: "wordpress.*:ALL"
+        login_unix_socket: /run/mysqld/mysqld.sock

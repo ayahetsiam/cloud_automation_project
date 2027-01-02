@@ -1,0 +1,9 @@
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+crash.log
+c**sh.*.log
+# plans OpenTofu enregistres (tofu plan -out)
+*.plan

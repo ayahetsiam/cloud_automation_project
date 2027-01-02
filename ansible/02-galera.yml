@@ -1,0 +1,12 @@
+- name: Install and configure MariaDB Galera
+  hosts: db
+  tasks:
+    - name: Packages
+      ansible.builtin.apt:
+        name: [mariadb-server, galera-4, rsync, python3-pymysql]
+        update_cache: true
+    - name: Galera configuration
+      ansible.builtin.template:
+        src: templates/60-galera.cnf.j2
+        dest: /etc/mysql/mariadb.conf.d/60-galera.cnf
+        mode: "0644"

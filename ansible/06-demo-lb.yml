@@ -1,0 +1,30 @@
+- name: Load balancer demo (background colour and server name)
+  hosts: wp
+  vars:
+    demo_state: present
+    demo_colors:
+      team-g-lxc-82: "#d8f5d0"
+      team-g-lxc-83: "#d0e4ff"
+      team-g-lxc-84: "#ffd6d6"
+  tasks:
+    - name: mu-plugins folder
+      ansible.builtin.file:
+        path: /var/www/wordpress/wp-content/mu-plugins
+        state: directory
+        owner: www-data
+        group: www-data
+        mode: "0755"
+    - name: Demo plugin installed
+      ansible.builtin.template:
+        src: templates/lb-demo.php.j2
+        dest: /var/www/wordpress/wp-content/mu-plugins/lb-demo.php
+        owner: www-data
+        group: www-data
+        mode: "0644"
+        validate: php -l %s
+      when: demo_state == "present"
+    - name: Demo plugin removed
+      ansible.builtin.file:
+        path: /var/www/wordpress/wp-content/mu-plugins/lb-demo.php
+        state: absent
+      when: demo_state == "absent"

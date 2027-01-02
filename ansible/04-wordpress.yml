@@ -1,0 +1,52 @@
+- name: WordPress workers
+  hosts: wp
+  tasks:
+    - name: Apache and PHP
+      ansible.builtin.apt:
+        name: [apache2, libapache2-mod-php, php-mysql, php-curl, php-gd, php-mbstring, php-xml, php-zip]
+        update_cache: true
+    - name: Download and unpack WordPress
+      ansible.builtin.unarchive:
+        src: https://wordpress.org/latest.tar.gz
+        dest: /var/www
+        remote_src: true
+        creates: /var/www/wordpress/wp-settings.php
+    - name: wp-config.php (same keys on every worker)
+      ansible.builtin.template:
+        src: templates/wp-config.php.j2
+        dest: /var/www/wordpress/wp-config.php
+        owner: www-data
+        mode: "0640"
+    - name: Ownership
+      ansible.builtin.file:
+        path: /var/www/wordpress
+        owner: www-data
+        group: www-data
+        recurse: true
+    - name: Apache site
+      ansible.builtin.template:
+        src: templates/site.conf.j2
+        dest: /etc/apache2/sites-available/000-default.conf
+        mode: "0644"
+      notify: Restart apache
+    - name: WP-CLI
+      ansible.builtin.get_url:
+        url: https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar
+        dest: /usr/local/bin/wp
+        mode: "0755"
+    - name: Install WordPress once (worker 1 only)
+      ansible.builtin.shell: >
+        wp core is-installed --path=/var/www/wordpress --allow-root ||
+        wp core install --path=/var/www/wordpress --allow-root
+        --url=https://{{ lb_public_ip }} --title=Quincaillerie
+        --admin_user=admin --admin_password='{{ vault_wp_admin_password }}'
+        --admin_email=admin@quincaillerie.invalid --skip-email
+      when: inventory_hostname == groups['wp'][0]
+      no_log: true
+      register: wp_install
+      changed_when: wp_install.stdout | length > 0
+  handlers:
+    - name: Restart apache
+      ansible.builtin.systemd:
+        name: apache2
+        state: restarted
